@@ -1,0 +1,69 @@
+[workspace]
+preview = ["pixi-build"]
+channels = [
+  "https://prefix.dev/conda-forge",
+]
+platforms = ["linux-64"]
+
+[environments]
+default = ["lyrical"]
+lyrical = ["lyrical"]
+
+[dependencies]
+ccache = "*"
+compilers = "*"
+colcon-common-extensions = "*"
+
+[feature.lyrical]
+channels = ["https://prefix.dev/robostack-lyrical"]
+
+[feature.lyrical.dev]
+ros-lyrical-repro-hardware = { path = "./src/repro_hardware/package.xml" }
+
+[feature.lyrical.dependencies]
+ros-lyrical-ros-core = "*"
+ros-lyrical-ros2-control = "*"
+ros-lyrical-control-msgs = "*"
+
+[activation]
+scripts = ["install/setup.bash"]
+
+[activation.env]
+PYTHONNOUSERSITE = "1"
+CMAKE_C_COMPILER_LAUNCHER = "ccache"
+CMAKE_CXX_COMPILER_LAUNCHER = "ccache"
+
+[tasks.build]
+cmd = "colcon build"
+description = "Build the workspace"
+
+[tasks.clean]
+cmd = "rm -rf build install log"
+description = "Clean build artifacts"
+
+# Reproduce the bug: controller_manager dlopens the hardware plugin, which
+# transitively loads lib*__rosidl_generator_py.so -> undefined symbol PyLong_FromLong
+[tasks.repro]
+cmd = "ros2 launch repro_hardware repro.launch.xml"
+depends-on = ["build"]
+description = "Reproduce the undefined symbol PyLong_FromLong failure"
+
+# Same launch, but pre-load libpython so the Python symbols resolve -> works.
+[tasks.workaround]
+cmd = 'LD_PRELOAD="$(echo $CONDA_PREFIX/lib/libpython3.*.so)" ros2 launch repro_hardware repro.launch.xml'
+depends-on = ["build"]
+description = "Workaround: LD_PRELOAD libpython makes it load"
+
+# Show the smoking gun without any ROS node: a pure C++ program dlopen()ing
+# one _py lib fails identically.
+[tasks.inspect]
+cmd = """
+echo '=== _py lib references Py* symbols but does NOT link libpython ===' &&
+printf 'libpython in NEEDED (expect empty): ' &&
+(readelf -d $CONDA_PREFIX/lib/libcontrol_msgs__rosidl_generator_py.so | grep NEEDED | grep -i python || echo '<none>') &&
+nm -D --undefined-only $CONDA_PREFIX/lib/libcontrol_msgs__rosidl_generator_py.so | grep -m3 ' Py' &&
+echo '=== plugin directly NEEDs _py libs (the over-linking) ===' &&
+readelf -d install/repro_hardware/lib/repro_hardware/librepro_hardware.so | grep NEEDED | grep generator_py
+"""
+depends-on = ["build"]
+description = "Show that the plugin links _py libs and _py libs lack libpython"

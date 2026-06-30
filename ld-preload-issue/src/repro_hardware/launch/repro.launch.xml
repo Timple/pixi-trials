@@ -1,0 +1,15 @@
+<?xml version="1.0"?>
+<?xml-model href="https://nobleo.github.io/ros2_launch_validation/ros2_launch.xsd" schematypens="http://www.w3.org/2001/XMLSchema"?>
+
+<launch>
+  <!-- ros2_control_node subscribes to /robot_description; publish it here so the
+       controller_manager initialises (and loads the hardware plugin). -->
+  <node pkg="robot_state_publisher" exec="robot_state_publisher" output="screen">
+    <param name="robot_description"
+           value="$(command 'cat $(find-pkg-share repro_hardware)/urdf/repro.urdf')"/>
+  </node>
+
+  <node pkg="controller_manager" exec="ros2_control_node" output="screen" >
+    <param from="$(find-pkg-share repro_hardware)/config/controllers.yaml"/>
+  </node>
+</launch>

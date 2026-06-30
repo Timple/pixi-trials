@@ -1,0 +1,10 @@
+<library path="repro_hardware">
+  <class name="repro_hardware/ReproSystem"
+         type="repro_hardware::ReproSystem"
+         base_class_type="hardware_interface::SystemInterface">
+    <description>
+      Minimal SystemInterface that links control_msgs to reproduce the
+      rosidl_generator_py / libpython dlopen failure.
+    </description>
+  </class>
+</library>
