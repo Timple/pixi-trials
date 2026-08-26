@@ -3,3 +3,9 @@
 	# until: https://github.com/PepperlFuchs/pf_lidar_ros2_driver/pull/43
 	url = https://github.com/nobleo/pf_lidar_ros2_driver.git
 	branch = boost-1.86+
+[submodule "build-dev-depends/SMACC2"]
+	path = build-dev-depends/SMACC2
+	url = https://github.com/robosoft-ai/SMACC2
+[submodule "build-dev-depends/common_interfaces"]
+	path = build-dev-depends/common_interfaces
+	url = https://github.com/ros2/common_interfaces

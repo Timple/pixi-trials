@@ -1,0 +1,20 @@
+[workspace]
+preview = ["pixi-build"]
+channels = ["https://prefix.dev/conda-forge"]
+platforms = [{ platform = "linux-64" }]
+
+[environments]
+default = ["jazzy"]
+
+[feature.jazzy]
+channels = ["https://prefix.dev/robostack-jazzy"]
+
+[feature.jazzy.dependencies]
+ros-jazzy-ros-core = "*"
+
+[feature.jazzy.dev]
+ros-jazzy-smacc2 = { path = "./SMACC2/smacc2/package.xml" }
+ros-jazzy-smacc2-msgs = { path = "./SMACC2/smacc2_msgs/package.xml" }
+
+[activation]
+scripts = ["install/setup.bash"]
